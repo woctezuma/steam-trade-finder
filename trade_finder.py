@@ -1,7 +1,9 @@
 # Objective: find ASF users who own Steam community items (trading card, profile background, emoticon) of a given set,
 #            which could potentially allow us to send them **neutral** Steam trades to complete a set.
 
+import argparse
 import json
+from typing import Any, Dict, List, Optional
 
 from data_utils import get_hard_coded_market_dict
 from display_results import display_results_with_markdown, get_profile_url
@@ -16,13 +18,13 @@ from utils import save_to_disk
 
 
 def check_whether_items_for_given_app_exist_in_inventory_of_given_user(
-    market_app_id,
-    profile_id=None,
-    profile_trade_offer=None,
-    update_steam_inventory=False,
-    max_inventory_size=None,
-    verbose=True,
-):
+    market_app_id: Any,
+    profile_id: Optional[Any] = None,
+    profile_trade_offer: Optional[Dict[str, Any]] = None,
+    update_steam_inventory: bool = False,
+    max_inventory_size: Optional[int] = None,
+    verbose: bool = True,
+) -> bool:
     if profile_id is None:
         profile_id = get_my_steam_profile_id()
 
@@ -38,6 +40,9 @@ def check_whether_items_for_given_app_exist_in_inventory_of_given_user(
         profile_id=profile_id,
         update_steam_inventory=update_steam_inventory,
     )
+
+    if steam_inventory is None:
+        return False
 
     try:
         total_inventory_count = steam_inventory['total_inventory_count']
@@ -175,7 +180,10 @@ def check_whether_items_for_given_app_exist_in_inventory_of_given_user(
     return market_app_has_been_found
 
 
-def check_all_asf_bots(market_app_ids, max_inventory_size=50000):
+def check_all_asf_bots(
+    market_app_ids: List[Any],
+    max_inventory_size: int = 50000,
+) -> Dict[Any, List[Any]]:
     trade_offers = load_bot_listing_from_disk()
 
     profile_ids = {
@@ -186,11 +194,9 @@ def check_all_asf_bots(market_app_ids, max_inventory_size=50000):
 
     verbose = bool(len(market_app_ids) == 1)
 
-    results = {}
+    results: Dict[Any, List[Any]] = {}
 
     for profile_id in sorted(profile_ids):
-        steam_inventory_file_name = get_steam_inventory_file_name(profile_id)
-
         print(f'Checking inventory of userID={profile_id}')
 
         profile_trade_offer = trade_offers[str(profile_id)]
@@ -215,12 +221,43 @@ def check_all_asf_bots(market_app_ids, max_inventory_size=50000):
     return results
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description='Find ASF bots that own Steam items for given app IDs.',
+    )
+    parser.add_argument(
+        '--app-ids',
+        type=int,
+        nargs='+',
+        default=None,
+        help='Steam market app IDs to search for (default: all hard-coded apps).',
+    )
+    parser.add_argument(
+        '--max-inventory-size',
+        type=int,
+        default=None,
+        help='Maximum inventory size to scan per bot (default: 50000).',
+    )
+    parser.add_argument(
+        '--self-test',
+        action='store_true',
+        help='Run a self-test against your own inventory instead of scanning bots.',
+    )
+    parser.add_argument(
+        '--profile-id',
+        type=str,
+        default=None,
+        help='Steam profile ID to use for self-test mode.',
+    )
+    return parser.parse_args()
+
+
 def main(
-    self_test=False,
-    market_app_ids=None,
-    max_inventory_size=None,
-    profile_id=None,
-):
+    self_test: bool = False,
+    market_app_ids: Optional[List[Any]] = None,
+    max_inventory_size: Optional[int] = None,
+    profile_id: Optional[Any] = None,
+) -> bool:
     if market_app_ids is None:
         # App: "Puzzle Box"
         # Reference: https://www.steamcardexchange.net/index.php?gamepage-appid-448720
@@ -237,6 +274,8 @@ def main(
                 )
             )
     else:
+        if max_inventory_size is None:
+            max_inventory_size = 50000
         results = check_all_asf_bots(
             market_app_ids,
             max_inventory_size=max_inventory_size,
@@ -248,4 +287,10 @@ def main(
 
 
 if __name__ == '__main__':
-    main()
+    args = parse_args()
+    main(
+        self_test=args.self_test,
+        market_app_ids=args.app_ids,
+        max_inventory_size=args.max_inventory_size,
+        profile_id=args.profile_id,
+    )
