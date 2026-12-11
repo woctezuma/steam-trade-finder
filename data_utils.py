@@ -1,10 +1,13 @@
-def get_my_profile_id():
+from typing import Dict
+
+
+def get_my_profile_id() -> str:
     my_profile_id = '76561198028705366'
 
     return my_profile_id
 
 
-def get_hard_coded_market_dict():
+def get_hard_coded_market_dict() -> Dict[str, str]:
     hard_coded_market_dict = {
         "340390": "Abomination Tower",
         "381640": "Allods Online RU",
@@ -56,7 +59,7 @@ def get_hard_coded_market_dict():
     return hard_coded_market_dict
 
 
-def sort_dict_by_value(input_dictionary):
+def sort_dict_by_value(input_dictionary: Dict[str, str]) -> Dict[str, str]:
     # Reference: https://stackoverflow.com/a/613218
 
     sorted_dictionary = {
@@ -70,7 +73,7 @@ def sort_dict_by_value(input_dictionary):
     return sorted_dictionary
 
 
-def main():
+def main() -> bool:
     hard_coded_market_dict = get_hard_coded_market_dict()
 
     sorted_dictionary = sort_dict_by_value(hard_coded_market_dict)

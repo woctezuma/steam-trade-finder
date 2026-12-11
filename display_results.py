@@ -1,3 +1,5 @@
+from typing import Any, Dict, List, Optional
+
 from data_utils import get_hard_coded_market_dict, get_my_profile_id
 from download_bot_listing import (
     get_bot_listing_url,
@@ -7,7 +9,7 @@ from download_bot_listing import (
 from utils import load_from_disk
 
 
-def get_steam_card_exchange_url(app_id):
+def get_steam_card_exchange_url(app_id: Any) -> str:
     steam_card_exchange_url = (
         f'https://www.steamcardexchange.net/index.php?gamepage-appid-{app_id}'
     )
@@ -15,14 +17,14 @@ def get_steam_card_exchange_url(app_id):
     return steam_card_exchange_url
 
 
-def get_profile_url(profile_id):
+def get_profile_url(profile_id: Any) -> str:
     profile_url = (
         'https://steamcommunity.com/profiles/' + str(profile_id) + '/inventory/#753'
     )
     return profile_url
 
 
-def get_user_markdown(profile_id):
+def get_user_markdown(profile_id: Any) -> str:
     steam_community_url = get_profile_url(profile_id)
 
     user_markdown = '[userID={}]({})'.format(
@@ -33,7 +35,10 @@ def get_user_markdown(profile_id):
     return user_markdown
 
 
-def get_offer_markdown(profile_id, trade_offers=None):
+def get_offer_markdown(
+    profile_id: Any,
+    trade_offers: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> str:
     if trade_offers is None:
         trade_offers = load_bot_listing_from_disk('data/asf_bots.test.json')
 
@@ -55,11 +60,11 @@ def get_offer_markdown(profile_id, trade_offers=None):
 
 
 def display_results_with_markdown(
-    results,
-    hard_coded_market_dict=None,
-    blacklisted_profile_ids=None,
-    trade_offers=None,
-):
+    results: Dict[Any, List[Any]],
+    hard_coded_market_dict: Optional[Dict[str, str]] = None,
+    blacklisted_profile_ids: Optional[List[str]] = None,
+    trade_offers: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> None:
     if hard_coded_market_dict is None:
         hard_coded_market_dict = get_hard_coded_market_dict()
 
@@ -111,7 +116,7 @@ def display_results_with_markdown(
     return
 
 
-def main():
+def main() -> bool:
     try:
         results = load_from_disk()
     except FileNotFoundError:
