@@ -1,6 +1,12 @@
 [tool.black]
 skip-string-normalization = true
 
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]
+
+[tool.mypy]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 # addopts = "--cov=./ --cov-report=html"
 python_files = "tests.py"

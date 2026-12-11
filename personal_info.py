@@ -4,28 +4,34 @@
 # Reference: https://www.blakeporterneuro.com/learning-python-project-3-scrapping-data-from-steams-community-market/
 
 import json
+from typing import Any, Dict, List, Optional
 
 
-def get_steam_cookie_file_name():
+def get_steam_cookie_file_name() -> str:
     steam_cookie_file_name = 'personal_info.json'
 
     return steam_cookie_file_name
 
 
-def load_steam_cookie_from_disk(file_name_with_personal_info=None):
+def load_steam_cookie_from_disk(
+    file_name_with_personal_info: Optional[str] = None,
+) -> Dict[str, str]:
     if file_name_with_personal_info is None:
         file_name_with_personal_info = get_steam_cookie_file_name()
 
     try:
         with open(file_name_with_personal_info) as f:
-            cookie = json.load(f)
+            cookie: Dict[str, str] = json.load(f)
     except FileNotFoundError:
         cookie = {}
 
     return cookie
 
 
-def save_steam_cookie_to_disk(cookie, file_name_with_personal_info=None):
+def save_steam_cookie_to_disk(
+    cookie: Dict[str, str],
+    file_name_with_personal_info: Optional[str] = None,
+) -> bool:
     if file_name_with_personal_info is None:
         file_name_with_personal_info = get_steam_cookie_file_name()
 
@@ -38,7 +44,7 @@ def save_steam_cookie_to_disk(cookie, file_name_with_personal_info=None):
     return is_cookie_to_be_saved
 
 
-def get_cookie_dict(verbose=False):
+def get_cookie_dict(verbose: bool = False) -> Dict[str, str]:
     cookie = load_steam_cookie_from_disk()
 
     if verbose:
@@ -48,7 +54,11 @@ def get_cookie_dict(verbose=False):
     return cookie
 
 
-def update_cookie_dict(original_cookie, dict_with_new_values, verbose=False):
+def update_cookie_dict(
+    original_cookie: Dict[str, str],
+    dict_with_new_values: Dict[str, str],
+    verbose: bool = False,
+) -> Dict[str, str]:
     cookie = original_cookie
 
     for field in dict_with_new_values:
@@ -73,12 +83,12 @@ def update_cookie_dict(original_cookie, dict_with_new_values, verbose=False):
 
 
 def update_and_save_cookie_to_disk_if_values_changed(
-    cookie,
-    dict_with_new_values,
-    fields=None,
-    file_name_with_personal_info=None,
-    verbose=False,
-):
+    cookie: Dict[str, str],
+    dict_with_new_values: Dict[str, str],
+    fields: Optional[List[str]] = None,
+    file_name_with_personal_info: Optional[str] = None,
+    verbose: bool = False,
+) -> Dict[str, str]:
     if fields is None:
         fields = ['steamLoginSecure', 'sessionid']
 
@@ -105,7 +115,7 @@ def update_and_save_cookie_to_disk_if_values_changed(
     return cookie
 
 
-def main():
+def main() -> bool:
     cookie = get_cookie_dict(verbose=True)
 
     return True
