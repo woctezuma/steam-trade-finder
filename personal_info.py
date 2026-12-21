@@ -44,12 +44,19 @@ def save_steam_cookie_to_disk(
     return is_cookie_to_be_saved
 
 
+def mask_cookie_value(value: str) -> str:
+    if len(value) <= 8:
+        return '***'
+
+    return f'{value[:4]}...{value[-4:]}'
+
+
 def get_cookie_dict(verbose: bool = False) -> Dict[str, str]:
     cookie = load_steam_cookie_from_disk()
 
     if verbose:
         for field in cookie:
-            print(f'{field}: {cookie[field]}')
+            print(f'{field}: {mask_cookie_value(cookie[field])}')
 
     return cookie
 
@@ -69,15 +76,15 @@ def update_cookie_dict(
             print(
                 'Updating value for cookie field {} from {} to {}.'.format(
                     field,
-                    current_value,
-                    new_value,
+                    mask_cookie_value(current_value),
+                    mask_cookie_value(new_value),
                 ),
             )
             cookie[field] = new_value
 
     if verbose:
         for field in cookie:
-            print(f'{field}: {cookie[field]}')
+            print(f'{field}: {mask_cookie_value(cookie[field])}')
 
     return cookie
 
