@@ -10,3 +10,6 @@ coverage.xml
 venv/
 
 data/
+
+# Local Steam session cookies (secrets)
+personal_info.json

@@ -48,6 +48,36 @@ class TestPersonalInfoMethods(unittest.TestCase):
         assert result['sessionid'] == 'new'
         assert result['steamLoginSecure'] == 'same'
 
+    def test_mask_cookie_value(self):
+        assert personal_info.mask_cookie_value('abc') == '***'
+        masked = personal_info.mask_cookie_value('supersecrettokenvalue')
+        assert 'supersecrettokenvalue' not in masked
+        assert masked == 'supe...alue'
+
+    def test_update_cookie_dict_does_not_leak_secrets(self):
+        original = {'sessionid': 'oldsecretvalue123'}
+        new = {'sessionid': 'newsecretvalue456'}
+        with patch('builtins.print') as mock_print:
+            personal_info.update_cookie_dict(original, new, verbose=True)
+        printed = ' '.join(
+            str(call.args) for call in mock_print.call_args_list
+        )
+        assert 'oldsecretvalue123' not in printed
+        assert 'newsecretvalue456' not in printed
+
+    def test_get_cookie_dict_does_not_leak_secrets(self):
+        cookie = {'steamLoginSecure': 'topsecretvalue789'}
+        with patch.object(
+            personal_info,
+            'load_steam_cookie_from_disk',
+            return_value=cookie,
+        ), patch('builtins.print') as mock_print:
+            personal_info.get_cookie_dict(verbose=True)
+        printed = ' '.join(
+            str(call.args) for call in mock_print.call_args_list
+        )
+        assert 'topsecretvalue789' not in printed
+
 
 class TestUtilsMethods(unittest.TestCase):
     def test_main(self):
